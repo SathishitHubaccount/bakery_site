@@ -1,0 +1,158 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h1 class="display-3 fw-bold mb-3 hero-title">Freshly Baked<br>Every Day</h1>
+                <p class="lead mb-4">Handcrafted pastries, artisan breads, and delicious treats made with love</p>
+                <a href="{% url 'all_categories' %}" class="btn btn-primary btn-lg">Explore Our Collection</a>
+            </div>
+            <div class="col-lg-6">
+                <div class="hero-image-container">
+                    <div class="floating-card">
+                        <i class="bi bi-cake2-fill"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Top Sellers -->
+<section class="section-products">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="section-title">⭐ Top Sellers</h2>
+            <p class="text-muted">Our customers' favorite treats</p>
+        </div>
+        
+        <div class="row g-4">
+            {% for product in top_sellers %}
+            <div class="col-md-6 col-lg-4 col-xl">
+                <div class="product-card">
+                    <div class="product-image-wrapper">
+                        {% if product.image %}
+                            <img src="{{ product.image.url }}" alt="{{ product.name }}" class="product-image">
+                        {% else %}
+                            <div class="product-placeholder">
+                                <i class="bi bi-image"></i>
+                            </div>
+                        {% endif %}
+                        {% if not product.in_stock %}
+                            <span class="badge-out-of-stock">Out of Stock</span>
+                        {% endif %}
+                    </div>
+                    <div class="product-info">
+                        <span class="product-category">{{ product.category.name }}</span>
+                        <h5 class="product-name">{{ product.name }}</h5>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="product-price">${{ product.price }}</span>
+                            <span class="product-sold">{{ product.total_sold }} sold</span>
+                        </div>
+                        {% if product.in_stock %}
+                            <form action="{% url 'add_to_cart' product.id %}" method="post" class="mt-2">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-primary btn-sm w-100">
+                                    <i class="bi bi-cart-plus"></i> Add to Cart
+                                </button>
+                            </form>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center">
+                <p class="text-muted">No products available yet</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Recommended Products -->
+<section class="section-products bg-light">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="section-title">✨ Recommended for You</h2>
+            <p class="text-muted">Handpicked selections just for you</p>
+        </div>
+        
+        <div class="row g-4">
+            {% for product in recommended %}
+            <div class="col-md-6 col-lg-4 col-xl">
+                <div class="product-card">
+                    <div class="product-image-wrapper">
+                        {% if product.image %}
+                            <img src="{{ product.image.url }}" alt="{{ product.name }}" class="product-image">
+                        {% else %}
+                            <div class="product-placeholder">
+                                <i class="bi bi-image"></i>
+                            </div>
+                        {% endif %}
+                        {% if not product.in_stock %}
+                            <span class="badge-out-of-stock">Out of Stock</span>
+                        {% endif %}
+                    </div>
+                    <div class="product-info">
+                        <span class="product-category">{{ product.category.name }}</span>
+                        <h5 class="product-name">{{ product.name }}</h5>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="product-price">${{ product.price }}</span>
+                            <span class="text-muted small">In stock: {{ product.quantity }}</span>
+                        </div>
+                        {% if product.in_stock %}
+                            <form action="{% url 'add_to_cart' product.id %}" method="post" class="mt-2">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-primary btn-sm w-100">
+                                    <i class="bi bi-cart-plus"></i> Add to Cart
+                                </button>
+                            </form>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center">
+                <p class="text-muted">No recommendations available</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Categories Preview -->
+<section class="section-categories">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="section-title">Browse by Category</h2>
+            <p class="text-muted">Discover our full range of baked goods</p>
+        </div>
+        
+        <div class="row g-4">
+            {% for category in categories %}
+            <div class="col-sm-6 col-md-4 col-lg-2">
+                <a href="{% url 'category' category.id %}" class="category-card">
+                    <div class="category-icon">
+                        <i class="bi bi-cup-hot-fill"></i>
+                    </div>
+                    <h5 class="category-name">{{ category.name }}</h5>
+                    <span class="category-count">{{ category.products.count }} items</span>
+                </a>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center">
+                <p class="text-muted">No categories available</p>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <div class="text-center mt-4">
+            <a href="{% url 'all_categories' %}" class="btn btn-outline-primary">View All Categories</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

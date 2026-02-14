@@ -1,0 +1,198 @@
+{% extends 'store/base.html' %}
+
+{% block title %}Admin Analytics - Sweet Haven Bakery{% endblock %}
+
+{% block extra_css %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<section class="dashboard-section">
+    <div class="container">
+        <h1 class="display-5 fw-bold mb-4">
+            <i class="bi bi-graph-up-arrow"></i> Admin Analytics Dashboard
+        </h1>
+        
+        <!-- Key Metrics -->
+        <div class="row g-4 mb-4">
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-icon bg-primary">
+                        <i class="bi bi-box-seam"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>{{ total_products }}</h3>
+                        <p>Total Products</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-icon bg-info">
+                        <i class="bi bi-cart-check"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>{{ total_orders }}</h3>
+                        <p>Total Orders</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-icon bg-success">
+                        <i class="bi bi-check-circle"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>{{ confirmed_orders }}</h3>
+                        <p>Confirmed Orders</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-icon bg-warning">
+                        <i class="bi bi-clock-history"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>{{ pending_orders }}</h3>
+                        <p>Pending Orders</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Revenue and Cancelled -->
+        <div class="row g-4 mb-4">
+            <div class="col-md-6">
+                <div class="stat-card">
+                    <div class="stat-icon bg-success">
+                        <i class="bi bi-currency-dollar"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>${{ total_revenue|floatformat:2 }}</h3>
+                        <p>Total Revenue (Confirmed)</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="stat-card">
+                    <div class="stat-icon bg-danger">
+                        <i class="bi bi-x-circle"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>{{ cancelled_orders }}</h3>
+                        <p>Cancelled Orders</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Top Selling Products -->
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <div class="card dashboard-card">
+                    <div class="card-header">
+                        <h4 class="mb-0">
+                            <i class="bi bi-trophy-fill text-warning"></i> Top 5 Selling Products
+                        </h4>
+                    </div>
+                    <div class="card-body">
+                        {% if top_sellers %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Rank</th>
+                                        <th>Product</th>
+                                        <th>Category</th>
+                                        <th>Units Sold</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for product in top_sellers %}
+                                    <tr>
+                                        <td>
+                                            {% if forloop.counter == 1 %}
+                                                <span class="badge bg-warning">🥇</span>
+                                            {% elif forloop.counter == 2 %}
+                                                <span class="badge bg-secondary">🥈</span>
+                                            {% elif forloop.counter == 3 %}
+                                                <span class="badge bg-bronze">🥉</span>
+                                            {% else %}
+                                                <span class="badge bg-light text-dark">{{ forloop.counter }}</span>
+                                            {% endif %}
+                                        </td>
+                                        <td><strong>{{ product.name }}</strong></td>
+                                        <td>{{ product.category.name }}</td>
+                                        <td>
+                                            <span class="badge bg-success">{{ product.total_sold }}</span>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% else %}
+                        <p class="text-muted text-center py-3">No sales data available</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-6">
+                <div class="card dashboard-card">
+                    <div class="card-header">
+                        <h4 class="mb-0">
+                            <i class="bi bi-pie-chart-fill"></i> Order Status Distribution
+                        </h4>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="orderChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+    // Order Status Chart
+    const ctx = document.getElementById('orderChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Confirmed', 'Pending', 'Cancelled'],
+            datasets: [{
+                data: [{{ confirmed_orders }}, {{ pending_orders }}, {{ cancelled_orders }}],
+                backgroundColor: [
+                    'rgba(40, 167, 69, 0.8)',
+                    'rgba(255, 193, 7, 0.8)',
+                    'rgba(220, 53, 69, 0.8)'
+                ],
+                borderColor: [
+                    'rgba(40, 167, 69, 1)',
+                    'rgba(255, 193, 7, 1)',
+                    'rgba(220, 53, 69, 1)'
+                ],
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        padding: 15,
+                        font: {
+                            size: 12,
+                            family: "'Quicksand', sans-serif"
+                        }
+                    }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,161 @@
+{% extends 'store/base.html' %}
+
+{% block title %}Order Management - Sweet Haven Bakery{% endblock %}
+
+{% block content %}
+<section class="dashboard-section">
+    <div class="container">
+        <h1 class="display-5 fw-bold mb-4">Order Management</h1>
+        
+        <!-- Pending Orders -->
+        <div class="card dashboard-card mb-4">
+            <div class="card-header">
+                <h4 class="mb-0">
+                    <i class="bi bi-clock-history text-warning"></i> Pending Orders
+                    <span class="badge bg-warning ms-2">{{ pending_orders.count }}</span>
+                </h4>
+            </div>
+            <div class="card-body">
+                {% if pending_orders %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Customer</th>
+                                <th>Product</th>
+                                <th>Quantity</th>
+                                <th>Total</th>
+                                <th>Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for order in pending_orders %}
+                            <tr>
+                                <td><strong>#{{ order.id }}</strong></td>
+                                <td>{{ order.user.username }}</td>
+                                <td>{{ order.product.name }}</td>
+                                <td>{{ order.quantity }}</td>
+                                <td>${{ order.total|floatformat:2 }}</td>
+                                <td>{{ order.created_at|date:"M d, Y H:i" }}</td>
+                                <td>
+                                    <form action="{% url 'confirm_order' order.id %}" method="post" style="display: inline;">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-sm btn-success">
+                                            <i class="bi bi-check-circle"></i> Confirm
+                                        </button>
+                                    </form>
+                                    <form action="{% url 'cancel_order' order.id %}" method="post" style="display: inline;">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-sm btn-danger">
+                                            <i class="bi bi-x-circle"></i> Cancel
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted text-center py-3">No pending orders</p>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Confirmed Orders -->
+        <div class="card dashboard-card mb-4">
+            <div class="card-header">
+                <h4 class="mb-0">
+                    <i class="bi bi-check-circle text-success"></i> Confirmed Orders
+                    <span class="badge bg-success ms-2">{{ confirmed_orders.count }}</span>
+                </h4>
+            </div>
+            <div class="card-body">
+                {% if confirmed_orders %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Customer</th>
+                                <th>Product</th>
+                                <th>Quantity</th>
+                                <th>Total</th>
+                                <th>Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for order in confirmed_orders %}
+                            <tr>
+                                <td><strong>#{{ order.id }}</strong></td>
+                                <td>{{ order.user.username }}</td>
+                                <td>{{ order.product.name }}</td>
+                                <td>{{ order.quantity }}</td>
+                                <td>${{ order.total|floatformat:2 }}</td>
+                                <td>{{ order.created_at|date:"M d, Y H:i" }}</td>
+                                <td>
+                                    <form action="{% url 'cancel_order' order.id %}" method="post" style="display: inline;" onsubmit="return confirm('Cancel this confirmed order? Stock will be restored.');">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                            <i class="bi bi-x-circle"></i> Cancel
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted text-center py-3">No confirmed orders</p>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Cancelled Orders -->
+        <div class="card dashboard-card">
+            <div class="card-header">
+                <h4 class="mb-0">
+                    <i class="bi bi-x-circle text-danger"></i> Cancelled Orders
+                    <span class="badge bg-danger ms-2">{{ cancelled_orders.count }}</span>
+                </h4>
+            </div>
+            <div class="card-body">
+                {% if cancelled_orders %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Customer</th>
+                                <th>Product</th>
+                                <th>Quantity</th>
+                                <th>Total</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for order in cancelled_orders %}
+                            <tr>
+                                <td><strong>#{{ order.id }}</strong></td>
+                                <td>{{ order.user.username }}</td>
+                                <td>{{ order.product.name }}</td>
+                                <td>{{ order.quantity }}</td>
+                                <td>${{ order.total|floatformat:2 }}</td>
+                                <td>{{ order.created_at|date:"M d, Y H:i" }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted text-center py-3">No cancelled orders</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

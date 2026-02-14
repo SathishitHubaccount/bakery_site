@@ -1,0 +1,53 @@
+{% extends 'store/base.html' %}
+
+{% block title %}{{ user_type }} Login - Sweet Haven Bakery{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-6 col-lg-5">
+                <div class="auth-card">
+                    <div class="text-center mb-4">
+                        {% if user_type == 'Baker' %}
+                            <i class="bi bi-shop auth-icon text-warning"></i>
+                        {% else %}
+                            <i class="bi bi-shield-check auth-icon text-danger"></i>
+                        {% endif %}
+                        <h2 class="fw-bold">{{ user_type }} Login</h2>
+                        <p class="text-muted">Access your {{ user_type|lower }} dashboard</p>
+                    </div>
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        {% if form.errors %}
+                            <div class="alert alert-danger">
+                                <p class="mb-0">Invalid {{ user_type|lower }} credentials</p>
+                            </div>
+                        {% endif %}
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Username</label>
+                            {{ form.username }}
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label class="form-label">Password</label>
+                            {{ form.password }}
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary w-100 mb-3">
+                            <i class="bi bi-box-arrow-in-right"></i> Login as {{ user_type }}
+                        </button>
+                        
+                        <p class="text-center text-muted small mb-0">
+                            <a href="{% url 'home' %}">← Back to homepage</a>
+                        </p>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
